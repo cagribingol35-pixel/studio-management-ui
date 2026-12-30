@@ -3,12 +3,7 @@ import Toolbar from './components/Toolbar.jsx';
 import StatCard from './components/StatCard.jsx';
 import { useEffect, useState } from 'react';
 import './App.css';
-import {
-  rooms,
-  members,
-  trainers,
-  sessions
-} from './data/studioData.js';
+import { useStudioData } from './useStudioData.js';
 
 // STATUS_LABELS: durum kodunu (next, planned...) ekranda görünen Türkçe yazıya çeviren sözlük.
 const STATUS_LABELS = {
@@ -81,7 +76,7 @@ function toMinutes(time) {
 }
 
 // Ders bitiş saati veride olmadığı için durum yalnızca başlangıç saatine göre belirlenir.
-function getSchedule(now) {
+function getSchedule(sessions, now) {
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const sorted = [...sessions].sort(
     (a, b) => toMinutes(a.time) - toMinutes(b.time)
@@ -195,9 +190,9 @@ function Gauge({ value, total }) {
   );
 }
 
-export default function App() {
+function Dashboard({ rooms, members, trainers, sessions }) {
   const now = useNow();
-  const { items, featured } = getSchedule(now);
+  const { items, featured } = getSchedule(sessions, now);
 
   const assignedTrainers = new Set(sessions.map((s) => s.trainer));
   const usedRooms = new Set(sessions.map((s) => s.room));
@@ -206,201 +201,235 @@ export default function App() {
   const visibleMembers = members.slice(0, 5);
 
   return (
+    <>
+      <section className="panel panel-left" aria-label="Bugünün dersleri">
+        <div className="hero">
+          <Landscape />
+
+          {featured && (
+            <article className="feature-card">
+              <div className="feature-head">
+                <h2>{featured.lesson}</h2>
+                <span className={`badge badge-${featured.status}`}>
+                  {featured.status === 'next'
+                    ? STATUS_LABELS.next
+                    : 'Son ders'}
+                </span>
+              </div>
+              <p className="feature-room">{featured.room}</p>
+              <dl className="feature-tiles">
+                <div>
+                  <dt>
+                    <Icon name="clock" />
+                    <span className="visually-hidden">Saat</span>
+                  </dt>
+                  <dd>{featured.time}</dd>
+                </div>
+                <div>
+                  <dt>
+                    <Icon name="user" />
+                    <span className="visually-hidden">Eğitmen</span>
+                  </dt>
+                  <dd>{featured.trainer}</dd>
+                </div>
+              </dl>
+            </article>
+          )}
+
+          <a className="hero-link" href="#program">
+            <span className="hero-link-icon">
+              <Icon name="arrow" />
+            </span>
+            Tüm program
+          </a>
+        </div>
+
+        <div id="program" className="schedule">
+          <div className="section-head">
+            <h2>Bugünün Ders Programı</h2>
+            <span className="count">{items.length} ders</span>
+          </div>
+
+          <ol className="session-list">
+            {items.map((session) => (
+              <li
+                key={session.id}
+                className={`session session-${session.status}`}
+              >
+                <time className="session-time">{session.time}</time>
+                <div className="session-body">
+                  <strong>{session.lesson}</strong>
+                  <span className="meta">
+                    <span>
+                      <Icon name="door" />
+                      {session.room}
+                    </span>
+                    <span>
+                      <Icon name="user" />
+                      {session.trainer}
+                    </span>
+                  </span>
+                </div>
+                <span className={`badge badge-${session.status}`}>
+                  {STATUS_LABELS[session.status]}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="panel panel-right" aria-label="Stüdyo özeti">
+        <div className="headline">
+          <p className="display">
+            Bugün stüdyoda{' '}
+            <span className="outlined">{items.length} ders</span> var
+          </p>
+          {first && (
+            <p className="lede">
+              İlk ders saat {first.time}, son ders saat {last.time}.
+              Programda {usedRooms.size} salon ve {assignedTrainers.size}{' '}
+              eğitmen yer alıyor.
+            </p>
+          )}
+        </div>
+
+        <section className="stats">
+          <StatCard label="Salon" value={rooms.length} />
+          <StatCard label="Üye" value={members.length} />
+          <StatCard label="Eğitmen" value={trainers.length} />
+        </section>
+
+        <div id="ekip" className="team">
+          <article className="card members-card">
+            <div className="avatar-stack" aria-hidden="true">
+              {visibleMembers.map(({ id, name }, index) => (
+                <span key={id} className={`avatar tone-${index % 3}`}>
+                  {initial(name)}
+                </span>
+              ))}
+              {members.length > visibleMembers.length && (
+                <span className="avatar avatar-more">
+                  +{members.length - visibleMembers.length}
+                </span>
+              )}
+            </div>
+            <h2>
+              <span className="figure">{members.length}</span> kayıtlı üye
+            </h2>
+            <ul className="chips">
+              {members.map(({ id, name }) => (
+                <li key={id} className="chip">
+                  {displayName(name)}
+                </li>
+              ))}
+            </ul>
+          </article>
+
+          <article className="card trainers-card">
+            <h2>Bugün derste olan eğitmenler</h2>
+            <Gauge value={assignedTrainers.size} total={trainers.length} />
+            <ul className="chips">
+              {trainers.map(({ id, name }) => {
+                const busy = assignedTrainers.has(name);
+                return (
+                  <li
+                    key={id}
+                    className={`chip ${busy ? 'chip-busy' : 'chip-free'}`}
+                  >
+                    {name}
+                    {!busy && <span className="chip-note"> · boşta</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="salonlar" className="panel panel-wide">
+        <div className="section-head">
+          <h2>Salonlar</h2>
+          <span className="count">{rooms.length} salon</span>
+        </div>
+
+        <ul className="room-list">
+          {/* map: dizideki her eleman için aynı JSX'i üretir. Burada her salon için bir <li>. */}
+          {rooms.map((room) => {
+            // filter: tüm derslerden sadece bu salondakileri seçer. s = o anki ders (session).
+            const roomSessions = items.filter((s) => s.room === room.name);
+            return (
+              <li key={room.id} className="room">
+                <h3>{room.name}</h3>
+                <ul className="chips">
+                  {room.lessons.map((lesson) => (
+                    <li key={lesson} className="chip chip-outline">
+                      {lesson}
+                    </li>
+                  ))}
+                </ul>
+                <div className="room-today">
+                  {roomSessions.length === 0 ? (
+                    <p>Bugün bu salonda ders yok.</p>
+                  ) : (
+                    // map((s) => ...): salondaki her ders için bir <p> üretir; s = sıradaki ders.
+                    roomSessions.map((s) => (
+                      <p key={s.id}>
+                        <Icon name="clock" />
+                        <span>
+                          {s.time} · {s.lesson} · {s.trainer}
+                        </span>
+                        <span className={`badge badge-${s.status}`}>
+                          {/* Örn. s.status = 'next' ise ekranda 'Sıradaki' yazar. */}
+                          {STATUS_LABELS[s.status]}
+                        </span>
+                      </p>
+                    ))
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </>
+  );
+}
+
+function Notice({ status, onRetry }) {
+  if (status === 'loading') {
+    return (
+      <p className="notice" role="status">
+        Stüdyo bilgileri yükleniyor…
+      </p>
+    );
+  }
+
+  return (
+    <div className="notice" role="alert">
+      <h2>Stüdyo bilgileri alınamadı</h2>
+      <p>API’nin açık olduğundan emin olun, sonra yeniden deneyin.</p>
+      <button type="button" onClick={onRetry}>
+        Yeniden dene
+      </button>
+    </div>
+  );
+}
+
+export default function App() {
+  const { status, data, retry } = useStudioData();
+
+  return (
     <div className="page">
       <div className="frame">
         <Toolbar />
 
         <main className="grid">
-          <section className="panel panel-left" aria-label="Bugünün dersleri">
-            <div className="hero">
-              <Landscape />
-
-              {featured && (
-                <article className="feature-card">
-                  <div className="feature-head">
-                    <h2>{featured.lesson}</h2>
-                    <span className={`badge badge-${featured.status}`}>
-                      {featured.status === 'next'
-                        ? STATUS_LABELS.next
-                        : 'Son ders'}
-                    </span>
-                  </div>
-                  <p className="feature-room">{featured.room}</p>
-                  <dl className="feature-tiles">
-                    <div>
-                      <dt>
-                        <Icon name="clock" />
-                        <span className="visually-hidden">Saat</span>
-                      </dt>
-                      <dd>{featured.time}</dd>
-                    </div>
-                    <div>
-                      <dt>
-                        <Icon name="user" />
-                        <span className="visually-hidden">Eğitmen</span>
-                      </dt>
-                      <dd>{featured.trainer}</dd>
-                    </div>
-                  </dl>
-                </article>
-              )}
-
-              <a className="hero-link" href="#program">
-                <span className="hero-link-icon">
-                  <Icon name="arrow" />
-                </span>
-                Tüm program
-              </a>
-            </div>
-
-            <div id="program" className="schedule">
-              <div className="section-head">
-                <h2>Bugünün Ders Programı</h2>
-                <span className="count">{items.length} ders</span>
-              </div>
-
-              <ol className="session-list">
-                {items.map((session) => (
-                  <li
-                    key={session.id}
-                    className={`session session-${session.status}`}
-                  >
-                    <time className="session-time">{session.time}</time>
-                    <div className="session-body">
-                      <strong>{session.lesson}</strong>
-                      <span className="meta">
-                        <span>
-                          <Icon name="door" />
-                          {session.room}
-                        </span>
-                        <span>
-                          <Icon name="user" />
-                          {session.trainer}
-                        </span>
-                      </span>
-                    </div>
-                    <span className={`badge badge-${session.status}`}>
-                      {STATUS_LABELS[session.status]}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </section>
-
-          <section className="panel panel-right" aria-label="Stüdyo özeti">
-            <div className="headline">
-              <p className="display">
-                Bugün stüdyoda{' '}
-                <span className="outlined">{items.length} ders</span> var
-              </p>
-              {first && (
-                <p className="lede">
-                  İlk ders saat {first.time}, son ders saat {last.time}.
-                  Programda {usedRooms.size} salon ve {assignedTrainers.size}{' '}
-                  eğitmen yer alıyor.
-                </p>
-              )}
-            </div>
-
-            <section className="stats">
-              <StatCard label="Salon" value={rooms.length} />
-              <StatCard label="Üye" value={members.length} />
-              <StatCard label="Eğitmen" value={trainers.length} />
-            </section>
-
-            <div id="ekip" className="team">
-              <article className="card members-card">
-                <div className="avatar-stack" aria-hidden="true">
-                  {visibleMembers.map((name, index) => (
-                    <span key={name} className={`avatar tone-${index % 3}`}>
-                      {initial(name)}
-                    </span>
-                  ))}
-                  {members.length > visibleMembers.length && (
-                    <span className="avatar avatar-more">
-                      +{members.length - visibleMembers.length}
-                    </span>
-                  )}
-                </div>
-                <h2>
-                  <span className="figure">{members.length}</span> kayıtlı üye
-                </h2>
-                <ul className="chips">
-                  {members.map((name) => (
-                    <li key={name} className="chip">
-                      {displayName(name)}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-
-              <article className="card trainers-card">
-                <h2>Bugün derste olan eğitmenler</h2>
-                <Gauge value={assignedTrainers.size} total={trainers.length} />
-                <ul className="chips">
-                  {trainers.map((name) => {
-                    const busy = assignedTrainers.has(name);
-                    return (
-                      <li
-                        key={name}
-                        className={`chip ${busy ? 'chip-busy' : 'chip-free'}`}
-                      >
-                        {name}
-                        {!busy && <span className="chip-note"> · boşta</span>}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </article>
-            </div>
-          </section>
-
-          <section id="salonlar" className="panel panel-wide">
-            <div className="section-head">
-              <h2>Salonlar</h2>
-              <span className="count">{rooms.length} salon</span>
-            </div>
-
-            <ul className="room-list">
-              {/* map: dizideki her eleman için aynı JSX'i üretir. Burada her salon için bir <li>. */}
-              {rooms.map((room) => {
-                // filter: tüm derslerden sadece bu salondakileri seçer. s = o anki ders (session).
-                const roomSessions = items.filter((s) => s.room === room.name);
-                return (
-                  <li key={room.name} className="room">
-                    <h3>{room.name}</h3>
-                    <ul className="chips">
-                      {room.lessons.map((lesson) => (
-                        <li key={lesson} className="chip chip-outline">
-                          {lesson}
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="room-today">
-                      {roomSessions.length === 0 ? (
-                        <p>Bugün bu salonda ders yok.</p>
-                      ) : (
-                        // map((s) => ...): salondaki her ders için bir <p> üretir; s = sıradaki ders.
-                        roomSessions.map((s) => (
-                          <p key={s.id}>
-                            <Icon name="clock" />
-                            <span>
-                              {s.time} · {s.lesson} · {s.trainer}
-                            </span>
-                            <span className={`badge badge-${s.status}`}>
-                              {/* Örn. s.status = 'next' ise ekranda 'Sıradaki' yazar. */}
-                              {STATUS_LABELS[s.status]}
-                            </span>
-                          </p>
-                        ))
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+          {status === 'ready' ? (
+            <Dashboard {...data} />
+          ) : (
+            <Notice status={status} onRetry={retry} />
+          )}
           <AppFooter />
         </main>
       </div>

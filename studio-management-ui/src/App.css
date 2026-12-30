@@ -66,6 +66,35 @@
   font-size: 0.95rem;
 }
 
+/* ---------- Yükleniyor / hata ---------- */
+.notice {
+  display: grid;
+  grid-column: 1 / -1;
+  align-content: center;
+  justify-items: start;
+  gap: 10px;
+  min-height: 420px;
+  padding: 32px;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.notice h2 {
+  font-size: 1.8rem;
+}
+
+.notice button {
+  margin-top: 10px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--coral);
+  color: var(--on-coral);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* ---------- Manzara ve sıradaki ders ---------- */
 .hero {
   position: relative;
@@ -500,6 +529,11 @@
 
 .room-today .badge {
   margin-left: auto;
+}
+
+/* Kart renginin içinde kaybolmasın. */
+.room-today .badge:not(.badge-next) {
+  background: var(--surface);
 }
 
 .app-footer {

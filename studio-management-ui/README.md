@@ -18,4 +18,5 @@
 1. Repo klasöründe npm ci çalıştırın.
 2. npm run dev yazın.
 3. Terminaldeki Local adresini açın.
+4. Veriler API’den gelir: `studio-management-api` projesini `http://localhost:5050` adresinde çalıştırın. Farklı bir adres için `.env.local` dosyasına `VITE_API_URL=...` yazın.
 
