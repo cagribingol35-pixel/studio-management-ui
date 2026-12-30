@@ -25,3 +25,48 @@ body {
 .stats strong {
   font-size: 2rem;
 }
+
+
+/* Koyu temada başlıklar açık zemin üzerinde kaybolmasın. */
+h1,
+h2 {
+  color: inherit;
+}
+
+/* SVG'lere boyut verilmezse bulundukları alanın tamamını kaplar. */
+.icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+.landscape {
+  display: block;
+  width: 100%;
+  height: 220px;
+}
+
+.gauge svg {
+  width: 120px;
+}
+
+.gauge-track,
+.gauge-value {
+  fill: none;
+  stroke: #e7d6d2;
+  stroke-width: 10;
+}
+
+.gauge-value {
+  stroke: url(#gauge-fill);
+}
+
+/* Yalnızca ekran okuyucular için olan metin. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

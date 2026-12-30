@@ -14,4 +14,4 @@ export default function StatCard({
 return içindeki süslü parantezlerin işi farklıdır javascript değerini jsx içine yerleştirir
 value sözlüğünü parantezsiz yazarsak ekranda sayı yerine value metni görününr
 article kartı kapsayıcıısı strong sayının p ise açıklamanın bulunduğu tagıdır
-bir öncceki kartımızda özel class adları varssa bu tanıma taşıyın 
+bir öncceki kartımızda özel class adları varssa bu tanıma taşıyın */

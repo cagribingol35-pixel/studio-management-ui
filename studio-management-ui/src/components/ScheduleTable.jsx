@@ -14,7 +14,7 @@ export default function ScheduleTable({ rows }) {
           <tr key={s.id}>
             <td>{s.time}</td>
             <td>{s.lesson}</td>
-            <td>{s.lesson}</td>
+            <td>{s.room}</td>
             <td>{s.trainer}</td>
           </tr>
         ))}
