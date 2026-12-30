@@ -110,6 +110,11 @@ function initial(name) {
   return name.charAt(0).toLocaleUpperCase('tr-TR');
 }
 
+// CSS'teki capitalize "izmir" için "Izmir" yazar; Türkçe büyük harf burada yapılır.
+function displayName(name) {
+  return initial(name) + name.slice(1);
+}
+
 function Landscape() {
   return (
     <svg
@@ -324,7 +329,7 @@ export default function App() {
                 <ul className="chips">
                   {members.map((name) => (
                     <li key={name} className="chip">
-                      {name}
+                      {displayName(name)}
                     </li>
                   ))}
                 </ul>

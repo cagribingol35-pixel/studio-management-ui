@@ -1,64 +1,519 @@
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  background: #f6f4ee;
-  color: #172b23;
+/* ---------- Sayfa düzeni ---------- */
+.frame {
+  width: min(100% - 48px, 1320px);
+  margin: 0 auto;
+  padding: 28px 0 40px;
 }
 
-.dashboard {
-  width: min(92%, 960px);
-  margin: 40px auto;
-}
-.stats {
+.toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  gap: 6px 18px;
+  margin-bottom: 28px;
 }
 
-.stats article {
-  flex: 1 1 150px;
-  padding: 16px;
-  border-radius: 16px;
-  background: white;
+.toolbar .brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
-.stats strong {
-  font-size: 2rem;
+.toolbar h1 {
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted);
 }
 
-
-/* Koyu temada başlıklar açık zemin üzerinde kaybolmasın. */
-h1,
-h2 {
-  color: inherit;
+.toolbar .today {
+  margin-left: auto;
+  font-weight: 500;
 }
 
-/* SVG'lere boyut verilmezse bulundukları alanın tamamını kaplar. */
-.icon {
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.125em;
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 48px 44px;
+}
+
+.panel {
+  min-width: 0;
+}
+
+/* Program kısa olduğunda manzara büyür, altta boşluk kalmaz. */
+.panel-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-wide,
+.app-footer {
+  grid-column: 1 / -1;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.count {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* ---------- Manzara ve sıradaki ders ---------- */
+.hero {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 420px;
+  padding: 20px;
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow);
 }
 
 .landscape {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 220px;
+  height: 100%;
+}
+
+.feature-card {
+  position: relative;
+  width: min(100%, 290px);
+  padding: 20px;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.feature-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.feature-head h2 {
+  min-width: 0;
+  font-size: 1.6rem;
+  overflow-wrap: anywhere;
+}
+
+.feature-head .badge {
+  margin-top: 4px;
+}
+
+.feature-room {
+  color: var(--muted);
+}
+
+.feature-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.feature-tiles > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-s);
+  background: var(--surface-soft);
+}
+
+.feature-tiles dt {
+  display: flex;
+  color: var(--coral-ink);
+}
+
+.feature-tiles dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-link {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 18px 6px 6px;
+  border-radius: 999px;
+  background: var(--plum);
+  color: var(--on-plum);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hero-link-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--coral);
+  color: var(--on-coral);
+  transition: transform 0.25s ease;
+}
+
+.hero-link:hover .hero-link-icon {
+  transform: rotate(45deg);
+}
+
+/* ---------- Ders programı ---------- */
+.schedule {
+  margin-top: 36px;
+  scroll-margin-top: 24px;
+}
+
+.session {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 4px;
+  border-top: 1px solid var(--line);
+}
+
+.session:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.session-time {
+  min-width: 4.2ch;
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.session-next .session-time {
+  color: var(--coral-ink);
+}
+
+.session-past .session-time,
+.session-past .session-body {
+  color: var(--muted);
+}
+
+.session-body strong {
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  color: var(--muted);
+}
+
+.meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.badge {
+  flex: none;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--mauve);
+  color: var(--mauve-ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-next {
+  background: var(--coral);
+  color: var(--on-coral);
+}
+
+.badge-started {
+  background: var(--sage);
+  color: var(--sage-ink);
+}
+
+.badge-past {
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+
+/* ---------- Özet ---------- */
+.display {
+  max-width: 11ch;
+  font-size: clamp(2.7rem, 5.2vw, 4.7rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.outlined {
+  color: var(--coral-ink);
+  white-space: nowrap;
+}
+
+.lede {
+  max-width: 46ch;
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 1.08rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 14px;
+  margin-top: 32px;
+}
+
+.stats article {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 150px;
+  padding: 18px 20px;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+
+.stats article:nth-child(1) {
+  background: var(--plum);
+  color: var(--on-plum);
+}
+
+.stats article:nth-child(2) {
+  background: var(--coral);
+  color: var(--on-coral);
+}
+
+.stats strong {
+  font-size: clamp(2.6rem, 4vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.stats p {
+  font-weight: 600;
+}
+
+/* ---------- Üyeler ve eğitmenler ---------- */
+.team {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.card {
+  padding: 22px;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+
+.card .chips {
+  margin-top: 16px;
+}
+
+.avatar-stack {
+  display: flex;
+  margin-bottom: 16px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.avatar + .avatar {
+  margin-left: -10px;
+}
+
+.tone-0 {
+  background: var(--peach);
+  color: var(--coral-ink);
+}
+
+.tone-1 {
+  background: var(--mauve);
+  color: var(--mauve-ink);
+}
+
+.tone-2 {
+  background: var(--sage);
+  color: var(--sage-ink);
+}
+
+.avatar-more {
+  background: var(--plum);
+  color: var(--on-plum);
+  font-size: 0.82rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  font-size: 0.92rem;
+}
+
+.chip-busy {
+  background: var(--coral);
+  color: var(--on-coral);
+  font-weight: 600;
+}
+
+.chip-note {
+  color: var(--muted);
+}
+
+.chip-outline {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.gauge {
+  position: relative;
+  width: min(100%, 190px);
+  margin: 18px auto 0;
 }
 
 .gauge svg {
-  width: 120px;
+  display: block;
+  width: 100%;
 }
 
 .gauge-track,
 .gauge-value {
   fill: none;
-  stroke: #e7d6d2;
-  stroke-width: 10;
+  stroke: var(--mauve);
+  stroke-width: 11;
+  stroke-linecap: round;
 }
 
 .gauge-value {
   stroke: url(#gauge-fill);
+}
+
+.gauge-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 8%;
+  line-height: 1.2;
+}
+
+.gauge-label strong {
+  font-size: 1.9rem;
+  letter-spacing: -0.03em;
+}
+
+.gauge-label span {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* ---------- Salonlar ---------- */
+.room-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 14px;
+}
+
+.room {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 190px;
+  padding: 22px;
+  border-radius: var(--radius-m);
+}
+
+.room:nth-child(3n + 1) {
+  background: var(--peach);
+}
+
+.room:nth-child(3n + 2) {
+  background: var(--mauve);
+}
+
+.room:nth-child(3n) {
+  background: var(--sage);
+}
+
+.room h3 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.room .chip-outline {
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.room-today {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.room-today p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.room-today .badge {
+  margin-left: auto;
+}
+
+.app-footer {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* ---------- Ortak ---------- */
+.icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
 }
 
 /* Yalnızca ekran okuyucular için olan metin. */
@@ -69,4 +524,106 @@ h2 {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* ---------- Gece manzarası ---------- */
+@media (prefers-color-scheme: dark) {
+  #sky stop:nth-child(1) {
+    stop-color: #1d1636;
+  }
+  #sky stop:nth-child(2) {
+    stop-color: #4b2f5c;
+  }
+  #sky stop:nth-child(3) {
+    stop-color: #8a4f63;
+  }
+  #sun stop:nth-child(2) {
+    stop-color: #e8b7a4;
+    stop-opacity: 0.5;
+  }
+  #sun stop:nth-child(3) {
+    stop-color: #8a4f63;
+  }
+  #water stop:nth-child(1) {
+    stop-color: #6b4460;
+  }
+  #water stop:nth-child(2) {
+    stop-color: #2a1f3d;
+  }
+  #sand stop:nth-child(1) {
+    stop-color: #3a2a47;
+  }
+  #sand stop:nth-child(2) {
+    stop-color: #241a30;
+  }
+  .landscape > path:first-of-type {
+    fill: #3d2850;
+  }
+}
+
+/* ---------- Açılışta güneş doğar ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .landscape > circle {
+    animation: sunrise 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  @keyframes sunrise {
+    from {
+      transform: translateY(70px);
+    }
+  }
+}
+
+/* ---------- Küçük ekranlar ---------- */
+@media (max-width: 1080px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .display {
+    max-width: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .frame {
+    width: min(100% - 32px, 1320px);
+    padding-top: 20px;
+  }
+
+  .toolbar .today {
+    width: 100%;
+    margin-left: 0;
+    color: var(--muted);
+  }
+
+  .hero {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    min-height: 440px;
+    padding: 14px;
+  }
+
+  .hero-link {
+    margin-bottom: auto;
+  }
+
+  .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stats article {
+    min-height: 116px;
+    padding: 14px;
+  }
+
+  .team {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .session {
+    gap: 14px;
+  }
 }
