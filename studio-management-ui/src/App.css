@@ -148,7 +148,7 @@
 
 .feature-card {
   position: relative;
-  width: min(100%, 290px);
+  width: min(100%, 320px);
   padding: 20px;
   border-radius: var(--radius-m);
   background: var(--surface);
@@ -170,6 +170,27 @@
 
 .feature-head .badge {
   margin-top: 4px;
+}
+
+.feature-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding-right: 8px;
+  border: 0;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.feature-next .icon {
+  stroke-width: 2.2;
+  transition: transform 0.2s ease;
+}
+
+.feature-next:hover .icon {
+  transform: translateX(3px);
 }
 
 .feature-room {

@@ -40,7 +40,8 @@ const ICON_PATHS = {
       <path d="M3.5 10h17M8.5 3v4M15.5 3v4" />
     </>
   ),
-  arrow: <path d="M7 17 17 7M8.5 7H17v8.5" />
+  arrow: <path d="M7 17 17 7M8.5 7H17v8.5" />,
+  next: <path d="m9 6 6 6-6 6" />
 };
 
 function Icon({ name }) {
@@ -182,6 +183,70 @@ function Gauge({ value, total }) {
   );
 }
 
+// Açılışta sıradaki dersi gösterir; "Sıradaki" düğmesi günün bir sonraki dersine geçirir.
+function FeatureCard({ items, featured }) {
+  const [selectedId, setSelectedId] = useState(null);
+  const session = items.find((item) => item.id === selectedId) ?? featured;
+  const index = items.indexOf(session);
+  const hasMore = items.length > 1;
+
+  function showNext() {
+    const next = items[(index + 1) % items.length];
+    // Sıradaki derse dönülünce kart yeniden saate göre kendiliğinden ilerler.
+    setSelectedId(next === featured ? null : next.id);
+  }
+
+  const details = [
+    session.room,
+    hasMore && session.status !== 'next' && STATUS_LABELS[session.status],
+    hasMore && `${index + 1}/${items.length}`
+  ].filter(Boolean);
+
+  return (
+    <article className="feature-card">
+      <div className="feature-head">
+        <h2>{session.lesson}</h2>
+        {hasMore ? (
+          <button
+            type="button"
+            className="badge badge-next feature-next"
+            title="Sıradaki dersi göster"
+            onClick={showNext}
+          >
+            Sıradaki
+            <Icon name="next" />
+          </button>
+        ) : (
+          <span className={`badge badge-${session.status}`}>
+            {session.status === 'next' ? STATUS_LABELS.next : 'Son ders'}
+          </span>
+        )}
+      </div>
+      <p className="feature-room">{details.join(' · ')}</p>
+      <dl className="feature-tiles">
+        <div>
+          <dt>
+            <Icon name="clock" />
+            <span className="visually-hidden">Saat</span>
+          </dt>
+          <dd>{session.time}</dd>
+        </div>
+        <div>
+          <dt>
+            <Icon name="user" />
+            <span className="visually-hidden">Eğitmen</span>
+          </dt>
+          <dd>{session.trainer}</dd>
+        </div>
+      </dl>
+      <p className="visually-hidden" role="status">
+        {selectedId !== null &&
+          `${session.time} ${session.lesson}, ${session.room}, ${session.trainer}`}
+      </p>
+    </article>
+  );
+}
+
 function Dashboard({ rooms, members, trainers, sessions, onChange }) {
   const now = useNow();
   const { items, featured } = getSchedule(sessions, now);
@@ -197,35 +262,7 @@ function Dashboard({ rooms, members, trainers, sessions, onChange }) {
         <div className="hero">
           <Landscape />
 
-          {featured && (
-            <article className="feature-card">
-              <div className="feature-head">
-                <h2>{featured.lesson}</h2>
-                <span className={`badge badge-${featured.status}`}>
-                  {featured.status === 'next'
-                    ? STATUS_LABELS.next
-                    : 'Son ders'}
-                </span>
-              </div>
-              <p className="feature-room">{featured.room}</p>
-              <dl className="feature-tiles">
-                <div>
-                  <dt>
-                    <Icon name="clock" />
-                    <span className="visually-hidden">Saat</span>
-                  </dt>
-                  <dd>{featured.time}</dd>
-                </div>
-                <div>
-                  <dt>
-                    <Icon name="user" />
-                    <span className="visually-hidden">Eğitmen</span>
-                  </dt>
-                  <dd>{featured.trainer}</dd>
-                </div>
-              </dl>
-            </article>
-          )}
+          {featured && <FeatureCard items={items} featured={featured} />}
 
           <a className="hero-link" href="#program">
             <span className="hero-link-icon">
