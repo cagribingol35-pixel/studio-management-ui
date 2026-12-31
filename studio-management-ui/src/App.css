@@ -32,6 +32,35 @@
   font-weight: 500;
 }
 
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--sage);
+  color: var(--sage-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.live:empty {
+  display: none;
+}
+
+.live::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.live-off {
+  background: var(--peach);
+  color: var(--coral-ink);
+}
+
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
@@ -428,6 +457,155 @@
 .chip-outline {
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.add-member {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.add-member input {
+  flex: 1 1 130px;
+  min-width: 0;
+  padding: 9px 16px;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font: inherit;
+}
+
+.add-member input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.add-member button {
+  padding: 9px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--plum);
+  color: var(--on-plum);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-member button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.form-message {
+  margin-top: 10px;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.form-message:empty {
+  display: none;
+}
+
+.form-ok {
+  color: var(--sage-ink);
+}
+
+.form-error {
+  color: var(--coral-ink);
+}
+
+.chip-member {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 4px;
+}
+
+.chip-delete {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.chip-delete svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.chip-delete:hover,
+.chip-delete:focus-visible {
+  background: var(--peach);
+  color: var(--coral-ink);
+}
+
+/* ---------- Silmeden önce son uyarı ---------- */
+.confirm {
+  width: min(100% - 32px, 420px);
+  padding: 28px;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.confirm::backdrop {
+  background: rgb(22 16 28 / 0.6);
+}
+
+.confirm h2 {
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.confirm > p {
+  margin-top: 10px;
+}
+
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.confirm-actions button {
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confirm-actions button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.confirm-cancel {
+  background: var(--mauve);
+  color: var(--mauve-ink);
+}
+
+.confirm-delete {
+  background: var(--danger);
+  color: var(--on-danger);
 }
 
 .gauge {

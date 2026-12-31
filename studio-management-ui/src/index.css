@@ -20,6 +20,8 @@
   --mauve-ink: #573d66;
   --sage: #d3e6da;
   --sage-ink: #225440;
+  --danger: #a8243a;
+  --on-danger: #fff5f6;
 
   --shadow: 0 18px 40px -24px rgb(59 39 72 / 0.45);
   --radius-l: 32px;
@@ -55,6 +57,8 @@
     --mauve-ink: #dcc5e6;
     --sage: #1f4047;
     --sage-ink: #a9dcdd;
+    --danger: #c93a52;
+    --on-danger: #fff5f6;
 
     --shadow: 0 18px 40px -24px rgb(0 0 0 / 0.8);
   }

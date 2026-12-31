@@ -1,6 +1,7 @@
 import AppFooter from './components/AppFooter.jsx';
 import Toolbar from './components/Toolbar.jsx';
 import StatCard from './components/StatCard.jsx';
+import MembersCard from './components/MembersCard.jsx';
 import { useEffect, useState } from 'react';
 import './App.css';
 import { useStudioData } from './useStudioData.js';
@@ -101,15 +102,6 @@ function getSchedule(sessions, now) {
   return { items, featured };
 }
 
-function initial(name) {
-  return name.charAt(0).toLocaleUpperCase('tr-TR');
-}
-
-// CSS'teki capitalize "izmir" için "Izmir" yazar; Türkçe büyük harf burada yapılır.
-function displayName(name) {
-  return initial(name) + name.slice(1);
-}
-
 function Landscape() {
   return (
     <svg
@@ -190,7 +182,7 @@ function Gauge({ value, total }) {
   );
 }
 
-function Dashboard({ rooms, members, trainers, sessions }) {
+function Dashboard({ rooms, members, trainers, sessions, onChange }) {
   const now = useNow();
   const { items, featured } = getSchedule(sessions, now);
 
@@ -198,7 +190,6 @@ function Dashboard({ rooms, members, trainers, sessions }) {
   const usedRooms = new Set(sessions.map((s) => s.room));
   const first = items[0];
   const last = items[items.length - 1];
-  const visibleMembers = members.slice(0, 5);
 
   return (
     <>
@@ -301,30 +292,7 @@ function Dashboard({ rooms, members, trainers, sessions }) {
         </section>
 
         <div id="ekip" className="team">
-          <article className="card members-card">
-            <div className="avatar-stack" aria-hidden="true">
-              {visibleMembers.map(({ id, name }, index) => (
-                <span key={id} className={`avatar tone-${index % 3}`}>
-                  {initial(name)}
-                </span>
-              ))}
-              {members.length > visibleMembers.length && (
-                <span className="avatar avatar-more">
-                  +{members.length - visibleMembers.length}
-                </span>
-              )}
-            </div>
-            <h2>
-              <span className="figure">{members.length}</span> kayıtlı üye
-            </h2>
-            <ul className="chips">
-              {members.map(({ id, name }) => (
-                <li key={id} className="chip">
-                  {displayName(name)}
-                </li>
-              ))}
-            </ul>
-          </article>
+          <MembersCard members={members} onChange={onChange} />
 
           <article className="card trainers-card">
             <h2>Bugün derste olan eğitmenler</h2>
@@ -417,18 +385,18 @@ function Notice({ status, onRetry }) {
 }
 
 export default function App() {
-  const { status, data, retry } = useStudioData();
+  const { status, live, data, refresh } = useStudioData();
 
   return (
     <div className="page">
       <div className="frame">
-        <Toolbar />
+        <Toolbar live={status === 'ready' ? live : null} />
 
         <main className="grid">
           {status === 'ready' ? (
-            <Dashboard {...data} />
+            <Dashboard {...data} onChange={refresh} />
           ) : (
-            <Notice status={status} onRetry={retry} />
+            <Notice status={status} onRetry={refresh} />
           )}
           <AppFooter />
         </main>
